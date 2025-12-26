@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>MiMarket Colombia</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/babel-standalone@6/babel.min.js"></script>
+
+  <style>
+    body { font-family: Arial, sans-serif; background:#f2f2f2; padding:15px; }
+    .box { background:#fff; padding:18px; border-radius:14px; margin-bottom:18px; }
+    h1,h2,h3 { margin-top:0 }
+    button { padding:12px 18px; border-radius:10px; border:none; cursor:pointer; font-size:16px; }
+    .btn-main { background:#ffe600; color:#000; font-weight:bold; }
+    .btn-buy { background:#3483fa; color:#fff; }
+    .btn-sell { background:#00a650; color:#fff; }
+    .product { border:1px solid #ddd; padding:14px; border-radius:12px; margin-bottom:12px; }
+    input, textarea { width:100%; padding:10px; margin-bottom:10px; border-radius:8px; border:1px solid #ccc; }
+    select { width:100%; padding:10px; border-radius:8px; }
+    small { color:#666; }
+  </style>
+</head>
+
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    function App() {
+      const [view, setView] = React.useState("home");
+      const [coupon, setCoupon] = React.useState(0);
+
+      const products = [
+        { id:1, name:"Celular", price:500000, seller:"Vendedor A" },
+        { id:2, name:"Audífonos", price:80000, seller:"Vendedor B" }
+      ];
+
+      if (view === "sell") {
+        return (
+          <div>
+            <div className="box">
+              <h2>🛍️ Vender en MiMarket</h2>
+              <p>Publica tu producto. Comisión obligatoria del <b>5%</b>.</p>
+              <input placeholder="Nombre del producto" />
+              <input placeholder="Precio en pesos" />
+              <select>
+                <option>Nequi</option>
+                <option>Daviplata</option>
+                <option>PayPal</option>
+              </select>
+              <textarea placeholder="Descripción del producto"></textarea>
+              <p>
+                <input type="checkbox" /> Acepto pagar el 5% de comisión
+              </p>
+              <button className="btn-sell" onClick={() => alert("Solicitud enviada. MVP manual.")}>
+                Enviar producto
+              </button>
+              <br /><br />
+              <button onClick={() => setView("home")}>⬅ Volver</button>
+            </div>
+          </div>
+        );
+      }
+
+      if (view === "buy") {
+        return (
+          <div>
+            <div className="box">
+              <h2>🛒 Comprar</h2>
+              <label>Selecciona cupón:</label>
+              <select onChange={(e)=>setCoupon(Number(e.target.value))}>
+                <option value="0">Sin cupón</option>
+                <option value="5">5%</option>
+                <option value="10">10%</option>
+                <option value="15">Premium 15%</option>
+                <option value="30">Premium Plus 30%</option>
+              </select>
+            </div>
+
+            {products.map(p => {
+              const finalPrice = p.price - (p.price * coupon / 100);
+              const commission = finalPrice * 0.05;
+              return (
+                <div className="box product" key={p.id}>
+                  <h3>{p.name}</h3>
+                  <p>Vendedor: {p.seller}</p>
+                  <p>Precio: ${p.price}</p>
+                  <p>Precio con descuento: <b>${finalPrice}</b></p>
+                  <small>Comisión plataforma (5%): ${commission.toFixed(0)}</small>
+                  <br /><br />
+                  <button className="btn-buy" onClick={()=>alert("Compra manual. Contacta al vendedor.")}>
+                    Comprar
+                  </button>
+                </div>
+              );
+            })}
+
+            <button onClick={() => setView("home")}>⬅ Volver</button>
+          </div>
+        );
+      }
+
+      return (
+        <div>
+          <div className="box">
+            <h1>🟡 MiMarket Colombia</h1>
+            <p>Marketplace tipo Mercado Libre (MVP)</p>
+          </div>
+
+          <div className="box">
+            <button className="btn-main" onClick={() => setView("buy")}>
+              🛒 Comprar
+            </button>
+            <br /><br />
+            <button className="btn-main" onClick={() => setView("sell")}>
+              🛍️ Vender
+            </button>
+          </div>
+
+          <div className="box">
+            <h3>ℹ️ Cómo funciona</h3>
+            <ul>
+              <li>El vendedor publica</li>
+              <li>El comprador compra</li>
+              <li>El pago es directo</li>
+              <li>La plataforma cobra 5%</li>
+            </ul>
+          </div>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>
